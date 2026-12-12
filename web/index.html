@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyBag - Baggage Handling Simulator</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">SB</div>
+      <div>
+        <h1>SkyBag Control</h1>
+        <p class="brand-sub">Airport Baggage Handling Simulator</p>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span class="kpi-label">Total</span><strong id="kpiTotal">0</strong></div>
+      <div class="kpi kpi-active"><span class="kpi-label">In Transit</span><strong id="kpiTransit">0</strong></div>
+      <div class="kpi"><span class="kpi-label">On Hold</span><strong id="kpiHeld">0</strong></div>
+      <div class="kpi"><span class="kpi-label">Delivered</span><strong id="kpiDelivered">0</strong></div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="card">
+        <div class="card-head">
+          <h2>Check-In &amp; Routing</h2>
+        </div>
+
+        <div class="field-row">
+          <label for="inpPassenger">Passenger Name</label>
+          <input id="inpPassenger" type="text" value="Omar Adel" placeholder="Enter passenger name" />
+        </div>
+
+        <div class="field-grid">
+          <div class="field-row">
+            <label for="inpFlight">Flight No.</label>
+            <input id="inpFlight" type="text" value="MS-402" placeholder="MS-402" />
+          </div>
+          <div class="field-row">
+            <label for="inpWeight">Weight (kg)</label>
+            <input id="inpWeight" type="number" step="0.5" min="1" max="70" value="18.5" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <label>Luggage Type</label>
+          <div class="custom-dropdown" id="typeDropdown">
+            <button type="button" class="dropdown-trigger" id="typeTrigger" aria-expanded="false">
+              <span id="typeSummary">Standard Luggage</span>
+              <svg class="chevron" viewBox="0 0 20 20" width="16" height="16" fill="none">
+                <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <div class="dropdown-menu hidden" id="typeMenu">
+              <button type="button" class="dropdown-option selected" data-value="Standard" data-label="Standard Luggage">
+                <div>
+                  <strong>Standard Luggage</strong>
+                  <small>Automated standard belt</small>
+                </div>
+                <span class="opt-check">✓</span>
+              </button>
+              <button type="button" class="dropdown-option" data-value="Oversize" data-label="Oversize Luggage (+6 min)">
+                <div>
+                  <strong>Oversize Luggage</strong>
+                  <small>Wide belt / manual cart (+6 min)</small>
+                </div>
+                <span class="opt-check">✓</span>
+              </button>
+              <button type="button" class="dropdown-option" data-value="Fragile" data-label="Fragile Luggage (+4 min)">
+                <div>
+                  <strong>Fragile Luggage</strong>
+                  <small>Cushioned tray transfer (+4 min)</small>
+                </div>
+                <span class="opt-check">✓</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <label>Handling Tags</label>
+          <div class="custom-dropdown" id="tagsDropdown">
+            <button type="button" class="dropdown-trigger" id="tagsTrigger" aria-expanded="false">
+              <span id="tagsSummary">No special tags</span>
+              <svg class="chevron" viewBox="0 0 20 20" width="16" height="16" fill="none">
+                <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <div class="dropdown-menu hidden" id="tagsMenu">
+              <label class="dropdown-item">
+                <input type="checkbox" id="chkPriority" />
+                <div>
+                  <strong>Priority</strong>
+                  <small>Express lane bypass</small>
+                </div>
+              </label>
+              <label class="dropdown-item">
+                <input type="checkbox" id="chkFragile" />
+                <div>
+                  <strong>Fragile Care</strong>
+                  <small>Cushioned transfer (+3 min)</small>
+                </div>
+              </label>
+              <label class="dropdown-item">
+                <input type="checkbox" id="chkHold" />
+                <div>
+                  <strong>Security Hold</strong>
+                  <small>Secondary X-ray inspection</small>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <label>Routing Strategy</label>
+          <div class="custom-dropdown" id="strategyDropdown">
+            <button type="button" class="dropdown-trigger" id="strategyTrigger" aria-expanded="false">
+              <span id="strategySummary">Fastest Route (Direct)</span>
+              <svg class="chevron" viewBox="0 0 20 20" width="16" height="16" fill="none">
+                <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <div class="dropdown-menu hidden" id="strategyMenu">
+              <button type="button" class="dropdown-option selected" data-value="fastest" data-label="Fastest Route (Direct)">
+                <div>
+                  <strong>Fastest Route (Direct)</strong>
+                  <small>Direct belt; priority skips sorting</small>
+                </div>
+                <span class="opt-check">✓</span>
+              </button>
+              <button type="button" class="dropdown-option" data-value="transfer" data-label="Transfer-Priority (Via Hub)">
+                <div>
+                  <strong>Transfer-Priority (Via Hub)</strong>
+                  <small>Routes connecting bags via Transfer Hub</small>
+                </div>
+                <span class="opt-check">✓</span>
+              </button>
+            </div>
+          </div>
+          <p class="field-hint" id="strategyHint">Direct conveyor path; priority bags bypass general sorting.</p>
+        </div>
+
+        <div class="btn-row">
+          <button id="btnDropLuggage" class="btn btn-primary">Check In Bag</button>
+          <button id="btnDemo" class="btn btn-tonal">Sample Bags</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Simulation Controls</h2>
+        </div>
+        <div class="btn-grid">
+          <button id="btnStep" class="btn btn-primary">Next Step</button>
+          <button id="btnAuto" class="btn btn-tonal">Auto Advance</button>
+          <button id="btnClearHold" class="btn btn-tonal">Release Hold</button>
+          <button id="btnReport" class="btn btn-tonal">View Report</button>
+        </div>
+        <button id="btnReset" class="btn btn-ghost full-width">Reset Simulator</button>
+      </section>
+    </aside>
+
+    <section class="workspace">
+      <section class="card stage-card">
+        <div class="stage-header">
+          <div>
+            <h2>Terminal Conveyor Line</h2>
+            <p class="stage-hint">Drag the suitcase onto the check-in scale or click Check In Bag. Select any bag to highlight its route.</p>
+          </div>
+          <div class="legend">
+            <span><i class="dot dot-standard"></i>Standard</span>
+            <span><i class="dot dot-oversize"></i>Oversize</span>
+            <span><i class="dot dot-fragile"></i>Fragile</span>
+            <span><i class="dot dot-held"></i>On Hold</span>
+            <span><i class="dot dot-delivered"></i>Delivered</span>
+          </div>
+        </div>
+
+        <div class="scene-scroll">
+          <div class="airport-scene" id="airportScene">
+            <div class="terminal-backdrop">
+              <div class="window-panes">
+                <div class="pane"></div>
+                <div class="pane"></div>
+                <div class="pane"></div>
+                <div class="pane"></div>
+                <div class="pane"></div>
+              </div>
+              <div class="overhead-signs">
+                <div class="sign" data-stage="0" id="sign-0"><span>01</span> CHECK-IN</div>
+                <div class="sign" data-stage="1" id="sign-1"><span>02</span> X-RAY</div>
+                <div class="sign" data-stage="2" id="sign-2"><span>03</span> SORTER</div>
+                <div class="sign" data-stage="3" id="sign-3"><span>04</span> TRANSFER</div>
+                <div class="sign" data-stage="4" id="sign-4"><span>05</span> LOADING</div>
+                <div class="sign" data-stage="5" id="sign-5"><span>06</span> CAROUSEL</div>
+              </div>
+            </div>
+
+            <svg class="express-svg" id="expressSvg" viewBox="0 0 1000 310" preserveAspectRatio="none">
+              <path id="expressTrackPath" d="M 335 190 Q 485 95 695 190" fill="none" stroke="rgba(92,124,250,0.28)" stroke-width="5" stroke-dasharray="7 6" />
+              <text x="515" y="128" text-anchor="middle" fill="#5c6b82" font-size="10.5" font-weight="600">PRIORITY BYPASS LANE</text>
+            </svg>
+
+            <div class="passenger-dock" id="passengerDock">
+              <div class="passenger-actor" id="passengerActor">
+                <svg viewBox="0 0 80 130" width="62" height="102" aria-label="Passenger">
+                  <ellipse cx="40" cy="124" rx="18" ry="4" fill="rgba(15,23,42,0.12)" />
+                  <rect x="29" y="82" width="9" height="38" rx="4" fill="#1e293b" />
+                  <rect x="42" y="82" width="9" height="38" rx="4" fill="#334155" />
+                  <rect x="24" y="42" width="32" height="44" rx="10" fill="#3b5bdb" />
+                  <path d="M32 42 L40 56 L48 42" fill="none" stroke="#dbe4ff" stroke-width="2" stroke-linecap="round" />
+                  <circle cx="40" cy="24" r="13" fill="#cbd5e1" />
+                  <path d="M27 22 C27 9, 53 9, 53 22 C49 16, 31 16, 27 22 Z" fill="#1e293b" />
+                  <circle cx="36" cy="23" r="1.5" fill="#1e293b" />
+                  <circle cx="44" cy="23" r="1.5" fill="#1e293b" />
+                  <path d="M52 52 Q64 62 68 78" fill="none" stroke="#3b5bdb" stroke-width="7.5" stroke-linecap="round" />
+                  <circle cx="69" cy="80" r="4.5" fill="#cbd5e1" />
+                </svg>
+                <div class="actor-tag" id="actorNameplate">Omar / MS-402</div>
+              </div>
+
+              <div class="draggable-bag standard" id="draggableBag" draggable="true" title="Drag onto check-in scale">
+                <div class="bag-handle"></div>
+                <div class="bag-body">
+                  <div class="bag-stripe"></div>
+                  <span class="bag-type-label" id="previewTypeLabel">STD</span>
+                  <span class="bag-weight-label" id="previewWeightLabel">18.5kg</span>
+                  <div class="bag-tag-dots" id="previewTagDots"></div>
+                </div>
+                <div class="bag-wheels"><i></i><i></i></div>
+                <div class="drag-cue">Drag to scale</div>
+              </div>
+            </div>
+
+            <div class="airport-station checkin-desk drop-target" id="station-0" data-stage="0">
+              <div class="scale-display" id="scaleDisplay">18.5 kg</div>
+              <div class="drop-badge">SCALE</div>
+              <div class="scanner-flash" id="scannerFlash"></div>
+              <div class="desk-counter">CHECK-IN</div>
+            </div>
+
+            <div class="airport-station xray-machine" id="station-1" data-stage="1">
+              <div class="xray-roof">
+                <span class="xray-led" id="xrayLed"></span>
+                <span>X-RAY</span>
+              </div>
+              <div class="xray-tunnel">
+                <div class="xray-curtain left"></div>
+                <div class="xray-laser"></div>
+                <div class="xray-curtain right"></div>
+              </div>
+              <div class="hold-barrier" id="holdBarrier">HOLD</div>
+            </div>
+
+            <div class="airport-station sorter-unit" id="station-2" data-stage="2">
+              <div class="gantry-top">SORTER</div>
+              <div class="gantry-scanner"></div>
+              <div class="diverter-arm" id="diverterArm"></div>
+            </div>
+
+            <div class="airport-station transfer-unit" id="station-3" data-stage="3">
+              <div class="transfer-badge">TRANSFER HUB</div>
+              <div class="transfer-chute"></div>
+            </div>
+
+            <div class="airport-station handler-zone" id="station-4" data-stage="4">
+              <svg class="plane-svg" viewBox="0 0 130 95" width="124" height="90" aria-label="Aircraft">
+                <path d="M92 52 L114 10 L126 10 L114 52 Z" fill="#3b5bdb" />
+                <path d="M100 52 L117 16 L122 16 L108 52 Z" fill="#748ffc" />
+                <path d="M6 68 Q12 42 52 42 L120 42 Q126 42 126 56 L126 68 Q126 78 112 78 L18 78 Q6 78 6 68 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="2" />
+                <rect x="28" y="50" width="7" height="9" rx="2" fill="#334155" />
+                <rect x="40" y="50" width="7" height="9" rx="2" fill="#334155" />
+                <rect x="52" y="50" width="7" height="9" rx="2" fill="#334155" />
+                <rect x="64" y="50" width="7" height="9" rx="2" fill="#334155" />
+                <rect class="cargo-door" x="78" y="56" width="26" height="19" rx="2" fill="#1e293b" stroke="#5c7cfa" stroke-width="1.6" />
+                <text x="91" y="69" text-anchor="middle" fill="#dbe4ff" font-size="8" font-weight="700">HOLD</text>
+                <line x1="36" y1="88" x2="78" y2="70" stroke="#475569" stroke-width="5" stroke-linecap="round" />
+              </svg>
+
+              <div class="handler-actor" id="handlerActor">
+                <svg viewBox="0 0 70 110" width="52" height="84" aria-label="Ramp Crew">
+                  <ellipse cx="35" cy="105" rx="16" ry="4" fill="rgba(15,23,42,0.14)" />
+                  <rect x="25" y="70" width="8" height="32" rx="3" fill="#1e293b" />
+                  <rect x="37" y="70" width="8" height="32" rx="3" fill="#0f172a" />
+                  <rect x="21" y="36" width="28" height="36" rx="7" fill="#4c6ef5" stroke="#364fc7" stroke-width="1.5" />
+                  <rect x="21" y="48" width="28" height="3.5" fill="#dbe4ff" />
+                  <rect x="21" y="59" width="28" height="3.5" fill="#dbe4ff" />
+                  <path class="handler-arm-l" d="M22 44 Q10 52 8 64" fill="none" stroke="#1e293b" stroke-width="6" stroke-linecap="round" />
+                  <path class="handler-arm-r" d="M48 44 Q60 40 64 28" fill="none" stroke="#1e293b" stroke-width="6" stroke-linecap="round" />
+                  <circle cx="35" cy="22" r="11" fill="#cbd5e1" />
+                  <path d="M24 19 C24 10, 46 10, 46 19 Z" fill="#1e293b" />
+                  <rect x="20" y="18" width="4" height="9" rx="2" fill="#3b5bdb" />
+                  <rect x="46" y="18" width="4" height="9" rx="2" fill="#3b5bdb" />
+                  <circle cx="31" cy="22" r="1.4" fill="#1e293b" />
+                  <circle cx="39" cy="22" r="1.4" fill="#1e293b" />
+                </svg>
+                <div class="handler-label">RAMP CREW</div>
+              </div>
+            </div>
+
+            <div class="airport-station carousel-zone" id="station-5" data-stage="5">
+              <div class="carousel-sign">CAROUSEL 01</div>
+              <div class="carousel-oval">
+                <div class="carousel-track-spin"></div>
+                <div class="carousel-center">CLAIM</div>
+              </div>
+            </div>
+
+            <div class="main-conveyor" id="mainConveyor">
+              <div class="belt-surface">
+                <div class="belt-ribs" id="beltRibs"></div>
+              </div>
+              <div class="belt-rollers">
+                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span>
+              </div>
+              <div class="belt-legs">
+                <i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+            </div>
+
+            <div class="bags-layer" id="bagsLayer"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="bottom-grid">
+        <section class="card table-card">
+          <div class="card-head">
+            <h2>Active Luggage</h2>
+            <span class="muted-text">Select a bag to highlight its path</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Bag ID</th>
+                  <th>Passenger</th>
+                  <th>Flight</th>
+                  <th>Type</th>
+                  <th>Tags</th>
+                  <th>Routing</th>
+                  <th>Checkpoint</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="bagsTableBody">
+                <tr class="empty-row"><td colspan="8">No bags checked in yet. Use the form or click Sample Bags.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card feed-card">
+          <div class="card-head">
+            <h2>Checkpoint Log</h2>
+          </div>
+          <div class="notif-feed" id="notifFeed">
+            <div class="notif-empty">No events recorded yet.</div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <div class="modal-backdrop hidden" id="reportModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Baggage Journey Report</h2>
+        <button class="modal-close" id="btnCloseReport">&times;</button>
+      </div>
+      <pre class="report-pre" id="reportContent"></pre>
+      <div class="modal-foot">
+        <button class="btn btn-primary" id="btnDownloadReport">Download .txt</button>
+        <button class="btn btn-tonal" id="btnCloseReport2">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

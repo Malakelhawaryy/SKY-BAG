@@ -1,0 +1,22 @@
+# CMake & Visual Studio build outputs
+build/
+out/
+.vs/
+*.vcxproj*
+*.sln
+*.user
+*.suo
+*.obj
+*.pdb
+*.ilk
+*.exe
+*.lib
+
+# Original zip archives
+src.zip
+web.zip
+
+# Report documents (excluded from repo)
+Project_Report.md
+*.docx
+~$*
